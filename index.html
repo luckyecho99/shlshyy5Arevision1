@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5A Unit 1 & Unit 2 期终综合复习（第一课时）</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Fredoka"', '"PingFang SC"', '"Microsoft YaHei"', 'sans-serif'],
+                    },
+                    colors: {
+                        macaronBlue: '#E0F2FE',
+                        macaronYellow: '#FEF3C7',
+                        macaronRed: '#FFE4E6',
+                        macaronGreen: '#D1FAE5',
+                        macaronPurple: '#F3E8FF',
+                        creamBg: '#FFFDF7',
+                    },
+                    boxShadow: {
+                        'soft': '0 6px 0 rgba(0, 0, 0, 0.08)',
+                        'soft-sm': '0 4px 0 rgba(0, 0, 0, 0.08)',
+                        'card': '0 10px 25px -5px rgba(148, 163, 184, 0.25)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FFFDF7;
+            background-image: radial-gradient(#FDE68A 1.4px, transparent 1.4px);
+            background-size: 28px 28px;
+            color: #334155;
+            overflow-x: hidden;
+        }
+
+        /* 卡通按压反馈 */
+        .btn-press {
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+        .btn-press:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
+        }
+
+        /* 3D 翻牌效果 */
+        .perspective-1000 { perspective: 1000px; }
+        .preserve-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+
+        /* 摇晃动画（错误提示） */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px) rotate(-3deg); }
+            40%, 80% { transform: translateX(8px) rotate(3deg); }
+        }
+        .animate-shake {
+            animation: shake 0.45s ease-in-out;
+        }
+
+        /* 飘浮动画（热气球） */
+        @keyframes floatY {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: floatY 3.2s ease-in-out infinite;
+        }
+
+        /* 气球飞入淡出 */
+        @keyframes flyIntoBasket {
+            0% { transform: scale(1) translateY(0); opacity: 1; }
+            60% { transform: scale(0.75) translateY(-110px); opacity: 0.9; }
+            100% { transform: scale(0.2) translateY(-180px); opacity: 0; }
+        }
+        .animate-fly-out {
+            animation: flyIntoBasket 0.7s forwards ease-in;
+            pointer-events: none;
+        }
+
+        /* 天平横梁平滑倾斜 */
+        #scale-beam {
+            transform-origin: 200px 62px;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* 隐藏滚动条但可滚动 */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 全局 Toast 提示容器 -->
+    <div id="toast-container" class="fixed top-24 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- 顶部固定导航栏 -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-4 border-amber-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <!-- 标题 -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-300 to-emerald-300 overflow-hidden flex items-center justify-center text-white text-xl shadow-soft-sm border-2 border-white">
+                    <img src="cover.jpg" data-slot="cover.jpg" alt="课本封面" class="w-full h-full object-cover" onerror="handleSlotFallback(this, 'svg-cover-icon')">
+                    <span id="svg-cover-icon" class="hidden">🌟</span>
+                </div>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="px-2 py-0.5 text-[10px] font-bold bg-sky-100 text-sky-700 rounded-full">译林版 5A</span>
+                        <span class="px-2 py-0.5 text-[10px] font-bold bg-rose-100 text-rose-600 rounded-full">期末复习 · 第一课时</span>
+                    </div>
+                    <h1 class="text-base sm:text-lg font-bold text-slate-800 leading-tight">
+                        Unit 1 Good habits &amp; Unit 2 I feel good
+                    </h1>
+                </div>
+            </div>
+
+            <!-- 进度、积分与声音开关 -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="hidden sm:flex flex-col items-end">
+                    <div class="text-[11px] font-bold text-slate-500">复习进度 <span id="progress-label">1/6</span></div>
+                    <div class="w-24 h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                        <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-400 via-amber-400 to-emerald-400 transition-all duration-500" style="width: 16.6%"></div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1 bg-amber-50 border-2 border-amber-200 px-3 py-1 rounded-full text-xs font-bold text-amber-700">
+                    <span>⭐</span> <span id="global-score">0</span>
+                </div>
+                <select id="voice-select" onchange="changeVoice()" class="hidden sm:block max-w-[140px] px-2 py-1.5 rounded-xl bg-white border-2 border-sky-200 text-xs font-bold text-slate-700 outline-none cursor-pointer" title="选择朗读音色">
+                    <option value="">默认英语音色</option>
+                </select>
+                <button id="sound-toggle-btn" onclick="toggleSound()" class="btn-press px-2.5 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-xs font-bold border border-emerald-300" title="开启/关闭声音">
+                    🔊 声音开
+                </button>
+            </div>
+        </div>
+
+        <!-- 分段导航栏 -->
+        <nav class="max-w-6xl mx-auto px-4 pb-2 overflow-x-auto no-scrollbar">
+            <div class="flex gap-1.5 min-w-max" id="step-nav">
+                <button data-step="1" class="step-tab active px-3.5 py-1.5 rounded-2xl text-xs sm:text-sm font-bold bg-sky-200 text-sky-900 border-2 border-sky-300 shadow-soft-sm">🎈 Step 1 语音靶场</button>
+                <button data-step="2" class="step-tab px-3.5 py-1.5 rounded-2xl text-xs sm:text-sm font-bold bg-white text-slate-600 border-2 border-slate-200 hover:bg-amber-50">🃏 Step 2 核心单词</button>
+                <button data-step="3" class="step-tab px-3.5 py-1.5 rounded-2xl text-xs sm:text-sm font-bold bg-white text-slate-600 border-2 border-slate-200 hover:bg-emerald-50">⚖️ Step 3 短语天平</button>
+                <button data-step="4" class="step-tab px-3.5 py-1.5 rounded-2xl text-xs sm:text-sm font-bold bg-white text-slate-600 border-2 border-slate-200 hover:bg-rose-50">🎭 Step 4 语法变脸</button>
+                <button data-step="5" class="step-tab px-3.5 py-1.5 rounded-2xl text-xs sm:text-sm font-bold bg-white text-slate-600 border-2 border-slate-200 hover:bg-purple-50">📝 Step 5 语法检测</button>
+                <button data-step="6" class="step-tab px-3.5 py-1.5 rounded-2xl text-xs sm:text-sm font-bold bg-white text-slate-600 border-2 border-slate-200 hover:bg-orange-50">🏥 Step 6 诊所与作业</button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- 主内容区域 -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
+
+        <!-- ========================================================= -->
+        <!-- STEP 1: 语音复习 (Phonics Review + Balloon Pop)             -->
+        <!-- ========================================================= -->
+        <section id="step-1" class="step-panel space-y-6">
+            <!-- 字母组合发音对比卡片 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- bl /bl/ -->
+                <div class="bg-macaronRed/60 rounded-3xl p-5 border-4 border-rose-200 shadow-card space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="px-3 py-1 bg-rose-400 text-white font-bold rounded-2xl text-lg shadow-soft-sm">bl</span>
+                            <span class="text-xl font-bold text-rose-700">/bl/</span>
+                        </div>
+                        <span class="text-xs font-bold bg-white/80 text-rose-600 px-2.5 py-1 rounded-full">Unit 1 Good habits</span>
+                    </div>
+                    <p class="text-xs text-slate-600">点击例词听发音，感受双唇爆破 /b/ + 舌边音 /l/ 的连读：</p>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="speak('blackboard')" class="btn-press px-3.5 py-2 bg-white hover:bg-rose-50 rounded-2xl border-2 border-rose-200 font-bold text-sm text-rose-800 shadow-soft-sm">🔊 <span class="underline">bl</span>ackboard</button>
+                        <button onclick="speak('blue')" class="btn-press px-3.5 py-2 bg-white hover:bg-rose-50 rounded-2xl border-2 border-rose-200 font-bold text-sm text-rose-800 shadow-soft-sm">🔊 <span class="underline">bl</span>ue</button>
+                        <button onclick="speak('black')" class="btn-press px-3.5 py-2 bg-white hover:bg-rose-50 rounded-2xl border-2 border-rose-200 font-bold text-sm text-rose-800 shadow-soft-sm">🔊 <span class="underline">bl</span>ack</button>
+                    </div>
+                </div>
+
+                <!-- cl /kl/ -->
+                <div class="bg-macaronBlue/70 rounded-3xl p-5 border-4 border-sky-200 shadow-card space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="px-3 py-1 bg-sky-400 text-white font-bold rounded-2xl text-lg shadow-soft-sm">cl</span>
+                            <span class="text-xl font-bold text-sky-700">/kl/</span>
+                        </div>
+                        <span class="text-xs font-bold bg-white/80 text-sky-600 px-2.5 py-1 rounded-full">Unit 2 I feel good</span>
+                    </div>
+                    <p class="text-xs text-slate-600">点击例词听发音，感受清辅音 /k/ + 舌边音 /l/ 的连读：</p>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="speak('climbing')" class="btn-press px-3 py-1.5 bg-white hover:bg-sky-50 rounded-2xl border-2 border-sky-200 font-bold text-sm text-sky-800 shadow-soft-sm">🔊 <span class="underline">cl</span>imbing</button>
+                        <button onclick="speak('cloud')" class="btn-press px-3 py-1.5 bg-white hover:bg-sky-50 rounded-2xl border-2 border-sky-200 font-bold text-sm text-sky-800 shadow-soft-sm">🔊 <span class="underline">cl</span>oud</button>
+                        <button onclick="speak('clock')" class="btn-press px-3 py-1.5 bg-white hover:bg-sky-50 rounded-2xl border-2 border-sky-200 font-bold text-sm text-sky-800 shadow-soft-sm">🔊 <span class="underline">cl</span>ock</button>
+                        <button onclick="speak('class')" class="btn-press px-3 py-1.5 bg-white hover:bg-sky-50 rounded-2xl border-2 border-sky-200 font-bold text-sm text-sky-800 shadow-soft-sm">🔊 <span class="underline">cl</span>ass</button>
+                        <button onclick="speak('climb')" class="btn-press px-3 py-1.5 bg-white hover:bg-sky-50 rounded-2xl border-2 border-sky-200 font-bold text-sm text-sky-800 shadow-soft-sm">🔊 <span class="underline">cl</span>imb</button>
+                        <button onclick="speak('clap')" class="btn-press px-3 py-1.5 bg-white hover:bg-sky-50 rounded-2xl border-2 border-sky-200 font-bold text-sm text-sky-800 shadow-soft-sm">🔊 <span class="underline">cl</span>ap</button>
+                        <button onclick="speak('close')" class="btn-press px-3 py-1.5 bg-white hover:bg-sky-50 rounded-2xl border-2 border-sky-200 font-bold text-sm text-sky-800 shadow-soft-sm">🔊 <span class="underline">cl</span>ose</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 互动游戏：语音气球靶场 -->
+            <div class="bg-gradient-to-b from-sky-100 via-sky-50 to-emerald-100 rounded-3xl p-6 border-4 border-sky-200 shadow-card space-y-5 relative overflow-hidden">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                            <span>🎈</span> 语音气球靶场 (Phonics Balloon Pop)
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-600">
+                            ① 先点击选中上方<strong>红气球 (bl /bl/)</strong> 或 <strong>蓝气球 (cl /kl/)</strong>；② 再点击下方草地上对应的小气球放飞入篮！小心 2 个干扰词哦！
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="balloon-count-badge" class="px-3 py-1 bg-white rounded-full text-xs font-bold text-slate-700 border border-slate-200">已收录: 0 / 8</span>
+                        <button onclick="initBalloonGame()" class="btn-press px-3.5 py-1.5 bg-amber-300 hover:bg-amber-400 text-slate-900 rounded-xl text-xs font-bold shadow-soft-sm">🔄 重置靶场</button>
+                    </div>
+                </div>
+
+                <!-- 上方两只大热气球 -->
+                <div class="flex justify-center items-center gap-8 sm:gap-20 pt-2">
+                    <!-- 红色热气球 bl /bl/ -->
+                    <button id="target-bl" onclick="selectBalloonTarget('bl')" class="animate-float flex flex-col items-center cursor-pointer transition transform hover:scale-105 p-2 rounded-3xl ring-4 ring-rose-400 bg-white/50">
+                        <svg class="w-28 h-32 sm:w-32 sm:h-36 drop-shadow-md" viewBox="0 0 120 140">
+                            <ellipse cx="60" cy="52" rx="46" ry="48" fill="#FB7185" stroke="#E11D48" stroke-width="3"/>
+                            <path d="M60 4 Q40 52 60 100 Q80 52 60 4" fill="#FDA4AF" opacity="0.6"/>
+                            <line x1="45" y1="98" x2="48" y2="115" stroke="#92400E" stroke-width="2.5"/>
+                            <line x1="75" y1="98" x2="72" y2="115" stroke="#92400E" stroke-width="2.5"/>
+                            <rect x="42" y="114" width="36" height="20" rx="5" fill="#D97706" stroke="#92400E" stroke-width="2"/>
+                            <text x="60" y="50" text-anchor="middle" fill="#FFF" font-size="22" font-weight="bold">bl</text>
+                            <text x="60" y="72" text-anchor="middle" fill="#FFF" font-size="14" font-weight="bold">/bl/</text>
+                        </svg>
+                        <span id="bl-basket-count" class="mt-1 px-2.5 py-0.5 bg-rose-500 text-white text-xs font-bold rounded-full">篮筐: 0 个</span>
+                    </button>
+
+                    <!-- 蓝色热气球 cl /kl/ -->
+                    <button id="target-cl" onclick="selectBalloonTarget('cl')" class="animate-float flex flex-col items-center cursor-pointer transition transform hover:scale-105 p-2 rounded-3xl bg-white/30" style="animation-delay: 0.8s;">
+                        <svg class="w-28 h-32 sm:w-32 sm:h-36 drop-shadow-md" viewBox="0 0 120 140">
+                            <ellipse cx="60" cy="52" rx="46" ry="48" fill="#38BDF8" stroke="#0284C7" stroke-width="3"/>
+                            <path d="M60 4 Q40 52 60 100 Q80 52 60 4" fill="#BAE6FD" opacity="0.6"/>
+                            <line x1="45" y1="98" x2="48" y2="115" stroke="#92400E" stroke-width="2.5"/>
+                            <line x1="75" y1="98" x2="72" y2="115" stroke="#92400E" stroke-width="2.5"/>
+                            <rect x="42" y="114" width="36" height="20" rx="5" fill="#D97706" stroke="#92400E" stroke-width="2"/>
+                            <text x="60" y="50" text-anchor="middle" fill="#FFF" font-size="22" font-weight="bold">cl</text>
+                            <text x="60" y="72" text-anchor="middle" fill="#FFF" font-size="14" font-weight="bold">/kl/</text>
+                        </svg>
+                        <span id="cl-basket-count" class="mt-1 px-2.5 py-0.5 bg-sky-500 text-white text-xs font-bold rounded-full">篮筐: 0 个</span>
+                    </button>
+                </div>
+
+                <!-- 下方草地彩色小气球池 -->
+                <div id="balloon-pool" class="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-4 border-t-2 border-dashed border-emerald-300">
+                    <!-- JS 渲染 10 个气球 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- STEP 2: 核心单词 (Core Vocabulary + Memory Flip Match)      -->
+        <!-- ========================================================= -->
+        <section id="step-2" class="step-panel hidden space-y-6">
+            <!-- 单词分类列表 -->
+            <div class="bg-white rounded-3xl p-5 border-4 border-amber-200 shadow-card space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                            <span>📚</span> 核心单词听读墙 (Core Vocabulary)
+                        </h2>
+                        <p class="text-xs text-slate-500">点击任意单词卡片发音，可按单元筛选或隐藏中文进行自测抽背。</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="filterVocab('all')" id="vfilter-all" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-300 text-slate-900 shadow-soft-sm">全部 (32)</button>
+                        <button onclick="filterVocab('u1')" id="vfilter-u1" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600">Unit 1 (11词)</button>
+                        <button onclick="filterVocab('u2')" id="vfilter-u2" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600">Unit 2 (21词)</button>
+                        <button onclick="toggleVocabCn()" class="btn-press px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-100 text-sky-700 border border-sky-200">👁️ 隐藏/显示中文</button>
+                    </div>
+                </div>
+
+                <div id="vocab-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
+                    <!-- JS 渲染 32 个核心单词 -->
+                </div>
+            </div>
+
+            <!-- 互动游戏：双面翻牌记忆赛 -->
+            <div class="bg-macaronYellow/50 rounded-3xl p-6 border-4 border-amber-300 shadow-card space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-xl font-bold text-amber-900 flex items-center gap-2">
+                            <span>🃏</span> 双面翻牌记忆赛 (Memory Flip Match)
+                        </h3>
+                        <p class="text-xs text-slate-600">上排 <strong>1–6</strong> 为英文核心词，下排 <strong>A–F</strong> 为对应中文释义与图标。点击两张卡片配对消除！</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="px-3 py-1 bg-white rounded-full text-xs font-bold text-slate-700 border border-amber-200">
+                            ⏱️ <span id="flip-timer">0</span>s | 配对: <span id="flip-matched">0</span>/6 | 尝试: <span id="flip-tries">0</span>
+                        </span>
+                        <button onclick="initMemoryGame()" class="btn-press px-3.5 py-1.5 bg-emerald-400 text-slate-900 rounded-xl text-xs font-bold shadow-soft-sm">🔄 重新洗牌</button>
+                    </div>
+                </div>
+
+                <!-- 12 张翻牌 -->
+                <div class="space-y-3">
+                    <div id="flip-row-en" class="grid grid-cols-3 sm:grid-cols-6 gap-3"></div>
+                    <div id="flip-row-cn" class="grid grid-cols-3 sm:grid-cols-6 gap-3"></div>
+                </div>
+
+                <!-- 配对成功造句示范框 -->
+                <div id="flip-sentence-tip" class="hidden bg-white rounded-2xl p-3.5 border-2 border-emerald-300 flex flex-wrap items-center justify-between gap-2 text-sm">
+                    <div>
+                        <span class="px-2 py-0.5 bg-emerald-100 text-emerald-700 font-bold text-xs rounded-full mr-2">造句示范</span>
+                        <span id="flip-sentence-text" class="font-bold text-slate-800"></span>
+                    </div>
+                    <button onclick="speak(document.getElementById('flip-sentence-text').textContent)" class="text-xs font-bold text-sky-600 underline">🔊 朗读例句</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- STEP 3: 核心短语与天平称重大挑战                            -->
+        <!-- ========================================================= -->
+        <section id="step-3" class="step-panel hidden space-y-6">
+            <!-- 短语列表 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="bg-macaronGreen/50 rounded-3xl p-5 border-4 border-emerald-200 shadow-card space-y-3">
+                    <h3 class="text-lg font-bold text-emerald-800">🌿 Unit 1 核心短语 (10个)</h3>
+                    <div id="phrases-u1" class="flex flex-wrap gap-2"></div>
+                </div>
+                <div class="bg-macaronPurple/60 rounded-3xl p-5 border-4 border-purple-200 shadow-card space-y-3">
+                    <h3 class="text-lg font-bold text-purple-800">💜 Unit 2 核心短语 (8个)</h3>
+                    <div id="phrases-u2" class="flex flex-wrap gap-2"></div>
+                </div>
+            </div>
+
+            <!-- 互动游戏：习惯与情绪天平称重大挑战 -->
+            <div class="bg-white rounded-3xl p-6 border-4 border-emerald-200 shadow-card space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                            <span>⚖️</span> 习惯与情绪“天平称重”大挑战
+                        </h2>
+                        <p class="text-xs text-slate-500">判断当前短语属于左盘“加分能量 (Positive)”还是右盘“扣分警示 (Negative)”。右盘警示短语将弹出纠正指令！</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-3 py-1 bg-amber-50 border border-amber-200 rounded-full text-xs font-bold text-amber-800">
+                            剩余短语: <span id="scale-left-count">8</span>
+                        </span>
+                        <button onclick="initBalanceGame()" class="btn-press px-3 py-1.5 bg-sky-200 text-sky-900 rounded-xl text-xs font-bold">🔄 重新开始</button>
+                    </div>
+                </div>
+
+                <!-- 动态 SVG 天平 -->
+                <div class="flex flex-col items-center">
+                    <svg viewBox="0 0 400 165" class="w-full max-w-md h-auto">
+                        <!-- 底座 -->
+                        <path d="M160 155 L240 155 L215 135 L185 135 Z" fill="#94A3B8"/>
+                        <rect x="194" y="60" width="12" height="78" rx="6" fill="#64748B"/>
+                        <!-- 可倾斜横梁 -->
+                        <g id="scale-beam">
+                            <rect x="65" y="57" width="270" height="10" rx="5" fill="#F59E0B"/>
+                            <!-- 左托盘 Positive -->
+                            <line x1="85" y1="67" x2="65" y2="110" stroke="#64748B" stroke-width="2.5"/>
+                            <line x1="85" y1="67" x2="105" y2="110" stroke="#64748B" stroke-width="2.5"/>
+                            <path d="M40 110 Q85 132 130 110 Z" fill="#34D399" stroke="#059669" stroke-width="2"/>
+                            <text x="85" y="102" text-anchor="middle" fill="#065F46" font-size="11" font-weight="bold">Positive +</text>
+                            <!-- 右托盘 Negative -->
+                            <line x1="315" y1="67" x2="295" y2="110" stroke="#64748B" stroke-width="2.5"/>
+                            <line x1="315" y1="67" x2="335" y2="110" stroke="#64748B" stroke-width="2.5"/>
+                            <path d="M270 110 Q315 132 360 110 Z" fill="#FB7185" stroke="#E11D48" stroke-width="2"/>
+                            <text x="315" y="102" text-anchor="middle" fill="#9F1239" font-size="11" font-weight="bold">Negative -</text>
+                        </g>
+                        <!-- 中心支点 -->
+                        <circle cx="200" cy="62" r="9" fill="#FEF3C7" stroke="#D97706" stroke-width="3"/>
+                    </svg>
+                </div>
+
+                <!-- 当前弹出短语卡 + 左右选择按钮 -->
+                <div class="max-w-lg mx-auto space-y-4">
+                    <div id="scale-current-card" class="bg-amber-50 border-3 border-amber-300 rounded-2xl p-4 text-center shadow-sm">
+                        <p class="text-xs text-amber-700 font-bold mb-1">当前待称重短语</p>
+                        <div class="flex items-center justify-center gap-2">
+                            <span id="scale-phrase-text" class="text-xl font-bold text-slate-800">listen carefully</span>
+                            <button onclick="speak(document.getElementById('scale-phrase-text').textContent)" class="text-lg">🔊</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="judgeScale('pos')" class="btn-press py-3 px-4 rounded-2xl bg-emerald-400 hover:bg-emerald-500 text-slate-900 font-bold text-sm shadow-soft-sm">
+                            💚 加分能量 (Positive)
+                        </button>
+                        <button onclick="judgeScale('neg')" class="btn-press py-3 px-4 rounded-2xl bg-rose-400 hover:bg-rose-500 text-white font-bold text-sm shadow-soft-sm">
+                            ❤️ 扣分警示 (Negative)
+                        </button>
+                    </div>
+
+                    <!-- 纠正指令提示框 -->
+                    <div id="scale-advice-box" class="hidden bg-rose-50 border-2 border-rose-300 rounded-2xl p-3.5 text-center space-y-1">
+                        <p class="text-xs font-bold text-rose-600">⚠️ 纠正指令 (Correction Advice)</p>
+                        <p id="scale-advice-text" class="font-bold text-slate-800 text-sm"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- STEP 4: 核心句型与语法变脸大挑战                            -->
+        <!-- ========================================================= -->
+        <section id="step-4" class="step-panel hidden space-y-6">
+            <!-- 教材插图槽位预览（Unit 1 习惯 & Unit 2 海伦凯勒） -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- 插图槽位 1: u1_good_habits.jpg -->
+                <div class="bg-white rounded-3xl p-4 border-4 border-sky-200 shadow-card flex items-center gap-4 relative">
+                    <div class="w-28 h-24 shrink-0 rounded-2xl bg-macaronBlue overflow-hidden flex items-center justify-center border-2 border-sky-200 relative">
+                        <img id="img-u1-habits" data-slot="u1_good_habits.jpg" src="u1_good_habits.jpg" class="w-full h-full object-cover" alt="Unit 1 习惯插图" onerror="handleSlotFallback(this, 'svg-u1-habits')">
+                        <div id="svg-u1-habits" class="hidden text-center">
+                            <svg class="w-16 h-16 mx-auto" viewBox="0 0 80 80">
+                                <circle cx="40" cy="40" r="34" fill="#BAE6FD"/>
+                                <text x="40" y="48" text-anchor="middle" font-size="30">📖</text>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="flex-1 min-w-0 space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2 py-0.5 bg-sky-100 text-sky-700 text-[10px] font-bold rounded-full">U1 核心句型</span>
+                        </div>
+                        <div class="text-xs sm:text-sm font-bold text-slate-700 space-y-0.5">
+                            <p onclick="speak('Wang Bing has many good habits.')" class="cursor-pointer hover:text-sky-600">🔊 Wang Bing <span class="text-rose-600">has</span> many good habits.</p>
+                            <p onclick="speak('He listens carefully in class and never goes to bed late.')" class="cursor-pointer hover:text-sky-600">🔊 He <span class="text-rose-600">listens</span> carefully in class.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 插图槽位 2: u2_helen_water.jpg -->
+                <div class="bg-white rounded-3xl p-4 border-4 border-rose-200 shadow-card flex items-center gap-4 relative">
+                    <div class="w-28 h-24 shrink-0 rounded-2xl bg-macaronRed overflow-hidden flex items-center justify-center border-2 border-rose-200 relative">
+                        <img id="img-u2-helen" data-slot="u2_helen_water.jpg" src="u2_helen_water.jpg" class="w-full h-full object-cover" alt="Unit 2 海伦凯勒插图" onerror="handleSlotFallback(this, 'svg-u2-helen')">
+                        <div id="svg-u2-helen" class="hidden text-center">
+                            <svg class="w-16 h-16 mx-auto" viewBox="0 0 80 80">
+                                <circle cx="40" cy="40" r="34" fill="#FECDD3"/>
+                                <text x="40" y="48" text-anchor="middle" font-size="30">💧</text>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="flex-1 min-w-0 space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2 py-0.5 bg-rose-100 text-rose-700 text-[10px] font-bold rounded-full">U2 核心句型</span>
+                        </div>
+                        <div class="text-xs sm:text-sm font-bold text-slate-700 space-y-0.5">
+                            <p onclick="speak('Bobby does not feel happy.')" class="cursor-pointer hover:text-rose-600">🔊 Bobby <span class="text-sky-600">does not</span> feel happy.</p>
+                            <p onclick="speak('Miss Sullivan does not give up.')" class="cursor-pointer hover:text-rose-600">🔊 Miss Sullivan <span class="text-sky-600">does not</span> give up.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 互动游戏：语法变脸大挑战 -->
+            <div class="bg-gradient-to-br from-amber-50 via-white to-sky-50 rounded-3xl p-6 border-4 border-amber-300 shadow-card space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                            <span>🎭</span> 语法“变脸大挑战” (Positive-Negative Face-Off)
+                        </h2>
+                        <p class="text-xs text-slate-500">选择人物、动作短语，点击上方“笑脸/哭脸”切换肯否定，3秒抢答后点击“显示答案”核对！</p>
+                    </div>
+                    <!-- 笑脸/哭脸切换器 -->
+                    <button id="face-toggle-btn" onclick="toggleFaceMode()" class="btn-press px-5 py-2.5 rounded-2xl bg-emerald-400 text-slate-900 font-bold text-base shadow-soft-sm flex items-center gap-2">
+                        <span id="face-emoji" class="text-2xl">😊</span>
+                        <span id="face-label">√ 肯定句</span>
+                    </button>
+                </div>
+
+                <!-- 人物 + 短语选择台 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-white p-4 rounded-2xl border-2 border-sky-200 space-y-2">
+                        <label class="text-xs font-bold text-sky-700">1. 选择人物 (Subject)</label>
+                        <div class="flex flex-wrap gap-2" id="faceoff-subjects">
+                            <!-- JS 渲染 5 个人物 -->
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border-2 border-amber-200 space-y-2">
+                        <label class="text-xs font-bold text-amber-700">2. 选择动词短语 (Action)</label>
+                        <div class="flex flex-wrap gap-2" id="faceoff-actions">
+                            <!-- JS 渲染 5 个短语 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 结果展示框 -->
+                <div class="bg-slate-800 rounded-3xl p-5 text-white flex flex-wrap items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <p class="text-xs text-amber-300 font-bold">当前题目：</p>
+                        <p id="faceoff-prompt" class="text-base sm:text-lg font-bold">Wang Bing + listen carefully + (√ 肯定)</p>
+                        <p id="faceoff-answer" class="hidden text-xl sm:text-2xl font-bold pt-2 text-emerald-300"></p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="revealFaceOffAnswer()" class="btn-press px-5 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold text-sm shadow-soft-sm">✨ 显示答案</button>
+                        <button onclick="speakFaceOffAnswer()" class="btn-press px-4 py-2.5 rounded-2xl bg-sky-400 hover:bg-sky-500 text-slate-900 font-bold text-sm shadow-soft-sm">🔊 朗读</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- STEP 5: 语法百宝箱与随堂分层闯关检测                        -->
+        <!-- ========================================================= -->
+        <section id="step-5" class="step-panel hidden space-y-6">
+            <!-- 三栏语法对比表 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-macaronBlue/50 rounded-3xl p-5 border-4 border-sky-200 shadow-card space-y-2">
+                    <span class="px-2.5 py-0.5 bg-sky-500 text-white text-xs font-bold rounded-full">1. U1 三单肯定句</span>
+                    <h3 class="font-bold text-sky-900 text-base">动词变位规则</h3>
+                    <ul class="text-xs text-slate-700 space-y-1.5 leading-relaxed">
+                        <li>① 一般直接加 <strong>-s</strong> (reads, listens)</li>
+                        <li>② o, s, x, sh, ch 结尾加 <strong>-es</strong> (does, goes, teaches)</li>
+                        <li>③ 辅音+y 变 y 为 i 加 <strong>-es</strong> (studies, tries)</li>
+                        <li>④ 特殊变化：<strong>have → has</strong>（切勿写 haves!）</li>
+                    </ul>
+                </div>
+
+                <div class="bg-macaronRed/50 rounded-3xl p-5 border-4 border-rose-200 shadow-card space-y-2">
+                    <span class="px-2.5 py-0.5 bg-rose-500 text-white text-xs font-bold rounded-full">2. U2 三单否定句</span>
+                    <h3 class="font-bold text-rose-900 text-base">doesn't 还原铁律</h3>
+                    <ul class="text-xs text-slate-700 space-y-1.5 leading-relaxed">
+                        <li>• 主语(三单) + <strong>does not / doesn't + 动词原形</strong></li>
+                        <li>• 祈使句否定：<strong>Don't + 动词原形</strong> (Don't be sad.)</li>
+                        <li class="bg-white/80 p-2 rounded-xl border border-rose-200 font-bold text-rose-700">
+                            口诀：助动词 doesn't 是“照妖镜”，它一出现，后面动词立刻打回原形！
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="bg-macaronGreen/50 rounded-3xl p-5 border-4 border-emerald-200 shadow-card space-y-2">
+                    <span class="px-2.5 py-0.5 bg-emerald-500 text-white text-xs font-bold rounded-full">3. 副词位置与词性</span>
+                    <h3 class="font-bold text-emerald-900 text-base">never / carefully / health</h3>
+                    <ul class="text-xs text-slate-700 space-y-1.5 leading-relaxed">
+                        <li>• <strong>never</strong>：实义动词前，be 动词后 (He never goes to bed late.)</li>
+                        <li>• <strong>carefully</strong>：常置于动词后 (Listen carefully!)</li>
+                        <li>• <strong>healthy</strong>(形: keep healthy) vs <strong>health</strong>(名: be good for health)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- A. 词汇分类与三单变形 -->
+            <div class="bg-white rounded-3xl p-6 border-4 border-purple-200 shadow-card space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-lg font-bold text-purple-900">A. 词汇分类与三单变形小能手</h3>
+                    <button onclick="checkPartA()" class="btn-press px-4 py-1.5 bg-emerald-400 text-slate-900 font-bold text-xs rounded-xl shadow-soft-sm">✅ 核对 A 题</button>
+                </div>
+
+                <!-- 分类点击 -->
+                <div class="space-y-3">
+                    <p class="text-xs text-slate-600">（1）先点击下方分类桶，再点击单词将其归入对应类别：</p>
+                    <div class="flex flex-wrap gap-2" id="sort-word-bank"></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div onclick="selectSortBucket('feel')" id="bucket-feel" class="cursor-pointer p-3 rounded-2xl bg-rose-50 border-2 border-rose-300 min-h-[76px]">
+                            <p class="text-xs font-bold text-rose-700 mb-1">① Feelings 描述情绪</p>
+                            <div id="bucket-feel-items" class="flex flex-wrap gap-1.5"></div>
+                        </div>
+                        <div onclick="selectSortBucket('qual')" id="bucket-qual" class="cursor-pointer p-3 rounded-2xl bg-emerald-50 border-2 border-emerald-300 min-h-[76px]">
+                            <p class="text-xs font-bold text-emerald-700 mb-1">② Qualities 习惯品质</p>
+                            <div id="bucket-qual-items" class="flex flex-wrap gap-1.5"></div>
+                        </div>
+                        <div onclick="selectSortBucket('act')" id="bucket-act" class="cursor-pointer p-3 rounded-2xl bg-sky-50 border-2 border-sky-300 min-h-[76px]">
+                            <p class="text-xs font-bold text-sky-700 mb-1">③ Actions 动作学习</p>
+                            <div id="bucket-act-items" class="flex flex-wrap gap-1.5"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 三单变形填空 -->
+                <div class="space-y-2 pt-2 border-t border-slate-100">
+                    <p class="text-xs text-slate-600">（2）写出下列动词的第三人称单数形式：</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-sm">
+                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-center">
+                            <span class="font-bold">listen →</span>
+                            <input data-ans="listens" class="verb-inp w-full mt-1 px-2 py-1 rounded-lg border-2 border-slate-200 text-center font-bold outline-none">
+                        </div>
+                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-center">
+                            <span class="font-bold">do →</span>
+                            <input data-ans="does" class="verb-inp w-full mt-1 px-2 py-1 rounded-lg border-2 border-slate-200 text-center font-bold outline-none">
+                        </div>
+                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-center">
+                            <span class="font-bold">teach →</span>
+                            <input data-ans="teaches" class="verb-inp w-full mt-1 px-2 py-1 rounded-lg border-2 border-slate-200 text-center font-bold outline-none">
+                        </div>
+                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-center">
+                            <span class="font-bold">study →</span>
+                            <input data-ans="studies" class="verb-inp w-full mt-1 px-2 py-1 rounded-lg border-2 border-slate-200 text-center font-bold outline-none">
+                        </div>
+                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-center">
+                            <span class="font-bold">have →</span>
+                            <input data-ans="has" class="verb-inp w-full mt-1 px-2 py-1 rounded-lg border-2 border-slate-200 text-center font-bold outline-none">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- B. 短文首字母填空 (Helen Keller) -->
+            <div class="bg-white rounded-3xl p-6 border-4 border-sky-200 shadow-card space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-lg font-bold text-sky-900">B. 短文首字母填空 (Helen Keller)</h3>
+                    <button onclick="checkPartB()" class="btn-press px-4 py-1.5 bg-emerald-400 text-slate-900 font-bold text-xs rounded-xl shadow-soft-sm">✅ 核对 B 题</button>
+                </div>
+                <p class="text-sm sm:text-base leading-loose text-slate-700 bg-sky-50/60 p-4 rounded-2xl border border-sky-100">
+                    Helen Keller is a great writer. When she is young, she can't see
+                    <input data-ans="or" placeholder="o____" class="cloze-inp w-16 px-1.5 py-0.5 border-b-2 border-sky-400 bg-white rounded text-center font-bold outline-none">
+                    hear. She often feels angry and
+                    <input data-ans="sad" placeholder="s____" class="cloze-inp w-16 px-1.5 py-0.5 border-b-2 border-sky-400 bg-white rounded text-center font-bold outline-none">.
+                    Later, Miss Sullivan comes to
+                    <input data-ans="teach" placeholder="t____" class="cloze-inp w-20 px-1.5 py-0.5 border-b-2 border-sky-400 bg-white rounded text-center font-bold outline-none">
+                    her words on her hand. Miss Sullivan doesn't
+                    <input data-ans="give" placeholder="g____" class="cloze-inp w-16 px-1.5 py-0.5 border-b-2 border-sky-400 bg-white rounded text-center font-bold outline-none">
+                    up. Finally, Helen
+                    <input data-ans="understands" placeholder="u____" class="cloze-inp w-28 px-1.5 py-0.5 border-b-2 border-sky-400 bg-white rounded text-center font-bold outline-none">
+                    the word "water" and learns to speak and write!
+                </p>
+            </div>
+
+            <!-- C. 阅读短文判断正误 T/F 并提建议 -->
+            <div class="bg-white rounded-3xl p-6 border-4 border-amber-200 shadow-card space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-lg font-bold text-amber-900">C. 阅读短文，判断正误 (T/F) 并回答问题</h3>
+                    <button onclick="checkPartC()" class="btn-press px-4 py-1.5 bg-emerald-400 text-slate-900 font-bold text-xs rounded-xl shadow-soft-sm">✅ 核对 C 题</button>
+                </div>
+                <p class="text-sm leading-relaxed text-slate-700 bg-amber-50/60 p-4 rounded-2xl border border-amber-200">
+                    Tom is a good student at school. He listens carefully and takes notes in class. At home, he does chores and puts his books in order. But Tom has one bad habit: he often reads in bed at night and goes to bed very late. Today, his eyes hurt and he feels worried.
+                </p>
+                <div class="space-y-2.5 text-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-slate-50 rounded-xl">
+                        <span>1. Tom doesn't listen carefully in class.</span>
+                        <select data-ans="F" class="tf-sel px-3 py-1 rounded-lg border-2 border-slate-300 font-bold bg-white">
+                            <option value="">选择</option><option value="T">T</option><option value="F">F</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-slate-50 rounded-xl">
+                        <span>2. Tom keeps his books in order at home.</span>
+                        <select data-ans="T" class="tf-sel px-3 py-1 rounded-lg border-2 border-slate-300 font-bold bg-white">
+                            <option value="">选择</option><option value="T">T</option><option value="F">F</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-slate-50 rounded-xl">
+                        <span>3. Tom feels excited today because his eyes hurt.</span>
+                        <select data-ans="F" class="tf-sel px-3 py-1 rounded-lg border-2 border-slate-300 font-bold bg-white">
+                            <option value="">选择</option><option value="T">T</option><option value="F">F</option>
+                        </select>
+                    </div>
+                    <div class="space-y-1.5 pt-1">
+                        <label class="text-xs font-bold text-slate-600">4. What advice can you give Tom?</label>
+                        <div class="flex gap-2">
+                            <input id="tom-advice-inp" placeholder="例如：He shouldn't read in bed..." class="flex-1 px-3 py-2 rounded-xl border-2 border-slate-200 text-sm outline-none">
+                            <button onclick="document.getElementById('tom-advice-ref').classList.toggle('hidden')" class="px-3 py-2 bg-amber-200 text-amber-900 rounded-xl text-xs font-bold">参考答案</button>
+                        </div>
+                        <p id="tom-advice-ref" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 p-2 rounded-xl">
+                            参考：He shouldn't read in bed. / He should go to bed early.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- STEP 6: 习惯与情绪小诊所 + 板书总结 + 分层作业             -->
+        <!-- ========================================================= -->
+        <section id="step-6" class="step-panel hidden space-y-6">
+            <!-- 习惯与情绪小诊所 -->
+            <div class="bg-white rounded-3xl p-6 border-4 border-emerald-200 shadow-card space-y-5">
+                <div>
+                    <h2 class="text-xl font-bold text-emerald-900 flex items-center gap-2">
+                        <span>🏥</span> 习惯与情绪小诊所 (Habit &amp; Mood Clinic)
+                    </h2>
+                    <p class="text-xs text-slate-500">点击任意就诊档案卡，展开“描述现状—分析原因—给出建议”问诊对话支架（支持点击朗读）！</p>
+                </div>
+
+                <!-- 3张档案卡 -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="clinic-cards-grid">
+                    <!-- Card 1: Yang Ling -->
+                    <div class="bg-macaronRed/40 rounded-3xl p-4 border-2 border-rose-200 space-y-3 flex flex-col justify-between">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2.5 py-0.5 bg-rose-400 text-white text-xs font-bold rounded-full">Card 1 · Yang Ling</span>
+                            </div>
+                            <div class="w-full h-28 rounded-2xl bg-white overflow-hidden flex items-center justify-center border border-rose-200">
+                                <img id="img-clinic-1" data-slot="u1_Yang Ling_bed.jpg" src="u1_Yang Ling_bed.jpg" class="w-full h-full object-cover" alt="Yang Ling 档案图" onerror="handleSlotFallback(this, 'svg-clinic-1')">
+                                <div id="svg-clinic-1" class="hidden text-center">
+                                    <div class="text-4xl">😫📖</div>
+                                    <p class="text-[10px] text-slate-400 mt-1">u1_Yang Ling_bed.jpg</p>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-700 font-bold">症状：Yang Ling often reads in bed and goes to bed late. Her eyes hurt and she feels worried.</p>
+                        </div>
+                        <button onclick="openClinicDialogue(0)" class="btn-press w-full py-2 bg-rose-400 text-white font-bold text-xs rounded-xl shadow-soft-sm">🩺 展开问诊对话</button>
+                    </div>
+
+                    <!-- Card 2: Bobby -->
+                    <div class="bg-macaronBlue/50 rounded-3xl p-4 border-2 border-sky-200 space-y-3 flex flex-col justify-between">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2.5 py-0.5 bg-sky-400 text-white text-xs font-bold rounded-full">Card 2 · Bobby</span>
+                            </div>
+                            <div class="w-full h-28 rounded-2xl bg-white overflow-hidden flex items-center justify-center border border-sky-200">
+                                <img id="img-clinic-2" data-slot="u2_bobby_jump.jpg" src="u2_bobby_jump.jpg" class="w-full h-full object-cover" alt="Bobby 档案图" onerror="handleSlotFallback(this, 'svg-clinic-2')">
+                                <div id="svg-clinic-2" class="hidden text-center">
+                                    <div class="text-4xl">😢⚽</div>
+                                    <p class="text-[10px] text-slate-400 mt-1">u2_bobby_jump.jpg</p>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-700 font-bold">症状：Bobby does not do well in the high jump and feels sad, though he is good at football.</p>
+                        </div>
+                        <button onclick="openClinicDialogue(1)" class="btn-press w-full py-2 bg-sky-400 text-white font-bold text-xs rounded-xl shadow-soft-sm">🩺 展开问诊对话</button>
+                    </div>
+
+                    <!-- Card 3: Wang Bing -->
+                    <div class="bg-macaronGreen/50 rounded-3xl p-4 border-2 border-emerald-200 space-y-3 flex flex-col justify-between">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2.5 py-0.5 bg-emerald-500 text-white text-xs font-bold rounded-full">Card 3 · Wang Bing</span>
+                            </div>
+                            <div class="w-full h-28 rounded-2xl bg-white overflow-hidden flex items-center justify-center border border-emerald-200">
+                                <img id="img-clinic-3" data-slot="u1_wangbing_notes.jpg" src="u1_wangbing_notes.jpg" class="w-full h-full object-cover" alt="Wang Bing 档案图" onerror="handleSlotFallback(this, 'svg-clinic-3')">
+                                <div id="svg-clinic-3" class="hidden text-center">
+                                    <div class="text-4xl">😄📝</div>
+                                    <p class="text-[10px] text-slate-400 mt-1">u1_wangbing_notes.jpg</p>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-700 font-bold">状态：Wang Bing listens carefully, takes notes, does chores at home, and feels happy and confident.</p>
+                        </div>
+                        <button onclick="openClinicDialogue(2)" class="btn-press w-full py-2 bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-soft-sm">🩺 展开问诊对话</button>
+                    </div>
+                </div>
+
+                <!-- 对话支架展示区 -->
+                <div id="clinic-dialogue-box" class="bg-amber-50/70 rounded-2xl p-5 border-2 border-amber-200 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span id="clinic-dialogue-title" class="font-bold text-amber-900 text-sm">💬 问诊对话示范：Card 1 · Yang Ling</span>
+                        <button onclick="readClinicDialogue()" class="btn-press px-3 py-1 bg-sky-400 text-white rounded-xl text-xs font-bold">🔊 朗读对话</button>
+                    </div>
+                    <div id="clinic-dialogue-lines" class="space-y-2 text-sm text-slate-800"></div>
+                </div>
+            </div>
+
+            <!-- 分层作业 -->
+            <div class="grid grid-cols-1 gap-5">
+                <!-- 分层作业打卡 -->
+                <div class="bg-macaronYellow/60 rounded-3xl p-5 border-4 border-amber-300 shadow-card space-y-3">
+                    <h3 class="text-base font-bold text-amber-900">📌 分层作业打卡 (Homework)</h3>
+                    <div class="space-y-2 text-xs text-slate-700">
+                        <label class="flex items-start gap-2 bg-white p-2.5 rounded-xl border border-amber-200 cursor-pointer">
+                            <input type="checkbox" onchange="if(this.checked) addScore(5, '完成必做作业1！')" class="mt-0.5 accent-emerald-500">
+                            <span><strong>[Must do 1]</strong> 听写 U1–U2 四会核心词及 bl/cl 发音词，订正并收入错题本。</span>
+                        </label>
+                        <label class="flex items-start gap-2 bg-white p-2.5 rounded-xl border border-amber-200 cursor-pointer">
+                            <input type="checkbox" onchange="if(this.checked) addScore(5, '完成必做作业2！')" class="mt-0.5 accent-emerald-500">
+                            <span><strong>[Must do 2]</strong> 整理并背诵三单肯定与否定核心例句各 3 句，双色笔标注。</span>
+                        </label>
+                        <label class="flex items-start gap-2 bg-white p-2.5 rounded-xl border border-amber-200 cursor-pointer">
+                            <input type="checkbox" onchange="if(this.checked) addScore(10, '完成选做挑战！')" class="mt-0.5 accent-sky-500">
+                            <span><strong>[Choose to do]</strong> 仿写 6 句话介绍自己或好朋友的习惯与心情（含 2 句肯定、1 句否定）。</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-white/80 border-t-2 border-amber-200 py-3 text-center text-xs text-slate-400">
+        译林版五年级上册 5A Unit 1 &amp; Unit 2 期终综合复习（第一课时）
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT 核心交互逻辑                                    -->
+    <!-- ========================================================= -->
+    <script>
+        // 全局状态
+        let soundEnabled = true;
+        let globalScore = 0;
+
+        // 声音开关
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('sound-toggle-btn');
+            btn.textContent = soundEnabled ? '🔊 声音开' : '🔇 声音关';
+            btn.className = soundEnabled
+                ? 'btn-press px-2.5 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-xs font-bold border border-emerald-300'
+                : 'btn-press px-2.5 py-1.5 rounded-xl bg-slate-200 text-slate-600 text-xs font-bold border border-slate-300';
+        }
+
+        // Web Speech API 朗读
+        let availableVoices = [];
+        let selectedVoiceName = localStorage.getItem('5a_selected_voice') || '';
+
+        function loadVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith('en'));
+            if (!voices.length) return;
+            availableVoices = voices;
+            const select = document.getElementById('voice-select');
+            if (!select) return;
+            select.innerHTML = voices.map(v =>
+                `<option value="${v.name}" ${v.name === selectedVoiceName ? 'selected' : ''}>${v.name.replace(/Microsoft |Google /g, '')} (${v.lang})</option>`
+            ).join('');
+            if (!selectedVoiceName) {
+                selectedVoiceName = voices[0].name;
+            }
+        }
+
+        function changeVoice() {
+            const select = document.getElementById('voice-select');
+            if (!select) return;
+            selectedVoiceName = select.value;
+            try { localStorage.setItem('5a_selected_voice', selectedVoiceName); } catch (e) {}
+            speak('Hello! Let us review Unit 1 and Unit 2.');
+        }
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        function speak(text) {
+            if (!soundEnabled || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'en-US';
+            u.rate = 0.92;
+            const chosen = availableVoices.find(v => v.name === selectedVoiceName);
+            if (chosen) {
+                u.voice = chosen;
+                u.lang = chosen.lang;
+            }
+            window.speechSynthesis.speak(u);
+        }
+
+        // Web Audio API 音效
+        let audioCtx = null;
+        function playTone(freq, dur = 0.18, type = 'sine', delay = 0) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+                gain.gain.setValueAtTime(0.18, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + dur);
+            } catch (e) {}
+        }
+
+        function playSuccess() {
+            playTone(523.25, 0.14, 'sine', 0);
+            playTone(659.25, 0.14, 'sine', 0.08);
+            playTone(783.99, 0.22, 'sine', 0.16);
+        }
+
+        function playError() {
+            playTone(260, 0.16, 'sawtooth', 0);
+            playTone(210, 0.2, 'sawtooth', 0.12);
+        }
+
+        function playFlip() {
+            playTone(440, 0.08, 'triangle', 0);
+        }
+
+        function addScore(points, message) {
+            globalScore += points;
+            const scoreEl = document.getElementById('global-score');
+            if (scoreEl) scoreEl.textContent = globalScore;
+            playSuccess();
+            showToast(`+${points} ⭐ ${message}`, 'success');
+        }
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const el = document.createElement('div');
+            const bgClass = type === 'success' ? 'bg-emerald-500 text-white border-emerald-600' :
+                            type === 'error' ? 'bg-rose-500 text-white border-rose-600' :
+                            'bg-amber-400 text-slate-900 border-amber-500';
+            el.className = `${bgClass} px-4 py-2 rounded-2xl font-bold text-xs sm:text-sm shadow-soft-sm border-2 transition-all duration-300`;
+            el.textContent = msg;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateX(16px)';
+                setTimeout(() => el.remove(), 300);
+            }, 2500);
+        }
+
+        // 本地上传课本图片预览 + localStorage 持久化
+        const TEXTBOOK_STORAGE_KEY = '5a_u1_u2_textbook_slots_v1';
+
+        function handleSlotFallback(img, svgId) {
+            img.classList.add('hidden');
+            const svg = document.getElementById(svgId);
+            if (svg) svg.classList.remove('hidden');
+        }
+
+        function loadSavedTextbookImages() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(TEXTBOOK_STORAGE_KEY) || '{}');
+                document.querySelectorAll('img[data-slot]').forEach(img => {
+                    const slot = img.getAttribute('data-slot');
+                    const svgId = img.id.replace('img-', 'svg-');
+                    if (saved[img.id]) {
+                        img.src = saved[img.id];
+                        img.classList.remove('hidden');
+                        const svg = document.getElementById(svgId);
+                        if (svg) svg.classList.add('hidden');
+                    } else if (slot) {
+                        img.src = slot;
+                    }
+                });
+            } catch (e) {}
+        }
+
+        function previewTextbookImg(event, imgId, svgId) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const dataUrl = e.target.result;
+                const img = document.getElementById(imgId);
+                const svg = document.getElementById(svgId);
+                img.src = dataUrl;
+                img.classList.remove('hidden');
+                if (svg) svg.classList.add('hidden');
+                try {
+                    const saved = JSON.parse(localStorage.getItem(TEXTBOOK_STORAGE_KEY) || '{}');
+                    saved[imgId] = dataUrl;
+                    localStorage.setItem(TEXTBOOK_STORAGE_KEY, JSON.stringify(saved));
+                    showToast('课本图片已替换并保存到本地浏览器！', 'success');
+                } catch (e) {
+                    showToast('课本图片已替换预览（文件较大，仅本次会话生效）。', 'info');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // 顶部步骤导航切换
+        document.querySelectorAll('.step-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const step = Number(tab.getAttribute('data-step'));
+                document.querySelectorAll('.step-tab').forEach(t => {
+                    t.className = 'step-tab px-3.5 py-1.5 rounded-2xl text-xs sm:text-sm font-bold bg-white text-slate-600 border-2 border-slate-200 hover:bg-amber-50';
+                });
+                tab.className = 'step-tab active px-3.5 py-1.5 rounded-2xl text-xs sm:text-sm font-bold bg-sky-200 text-sky-900 border-2 border-sky-300 shadow-soft-sm';
+
+                document.querySelectorAll('.step-panel').forEach(p => p.classList.add('hidden'));
+                document.getElementById(`step-${step}`).classList.remove('hidden');
+
+                document.getElementById('progress-label').textContent = `${step}/6`;
+                document.getElementById('progress-bar').style.width = `${(step / 6) * 100}%`;
+            });
+        });
+
+        // ================= STEP 1: 语音气球靶场 =================
+        let activeBalloonTarget = 'bl';
+        let blCount = 0, clCount = 0;
+        const balloonWords = [
+            { w: 'blackboard', type: 'bl', color: 'bg-rose-300 border-rose-400' },
+            { w: 'climbing', type: 'cl', color: 'bg-sky-300 border-sky-400' },
+            { w: 'blue', type: 'bl', color: 'bg-amber-300 border-amber-400' },
+            { w: 'cloud', type: 'cl', color: 'bg-emerald-300 border-emerald-400' },
+            { w: 'clock', type: 'cl', color: 'bg-purple-300 border-purple-400' },
+            { w: 'black', type: 'bl', color: 'bg-pink-300 border-pink-400' },
+            { w: 'clap', type: 'cl', color: 'bg-cyan-300 border-cyan-400' },
+            { w: 'close', type: 'cl', color: 'bg-teal-300 border-teal-400' },
+            { w: 'bread', type: 'dist', color: 'bg-orange-200 border-orange-300' },
+            { w: 'great', type: 'dist', color: 'bg-lime-200 border-lime-300' }
+        ];
+
+        function selectBalloonTarget(target) {
+            activeBalloonTarget = target;
+            document.getElementById('target-bl').classList.toggle('ring-4', target === 'bl');
+            document.getElementById('target-bl').classList.toggle('ring-rose-400', target === 'bl');
+            document.getElementById('target-cl').classList.toggle('ring-4', target === 'cl');
+            document.getElementById('target-cl').classList.toggle('ring-sky-400', target === 'cl');
+            speak(target === 'bl' ? 'b l' : 'c l');
+        }
+
+        function initBalloonGame() {
+            blCount = 0; clCount = 0;
+            document.getElementById('bl-basket-count').textContent = '篮筐: 0 个';
+            document.getElementById('cl-basket-count').textContent = '篮筐: 0 个';
+            document.getElementById('balloon-count-badge').textContent = '已收录: 0 / 8';
+            const pool = document.getElementById('balloon-pool');
+            const shuffled = [...balloonWords].sort(() => 0.5 - Math.random());
+            pool.innerHTML = shuffled.map(b => `
+                <button onclick="hitBalloon(this, '${b.w}', '${b.type}')" class="btn-press py-3 px-2 rounded-full ${b.color} border-2 font-bold text-slate-800 text-sm shadow-soft-sm flex flex-col items-center justify-center">
+                    <span>🎈 ${b.w}</span>
+                </button>
+            `).join('');
+        }
+
+        function hitBalloon(btn, word, type) {
+            if (btn.classList.contains('animate-fly-out')) return;
+            speak(word);
+            if (type === activeBalloonTarget) {
+                btn.classList.add('animate-fly-out');
+                if (type === 'bl') {
+                    blCount++;
+                    document.getElementById('bl-basket-count').textContent = `篮筐: ${blCount} 个`;
+                } else {
+                    clCount++;
+                    document.getElementById('cl-basket-count').textContent = `篮筐: ${clCount} 个`;
+                }
+                const total = blCount + clCount;
+                document.getElementById('balloon-count-badge').textContent = `已收录: ${total} / 8`;
+                playTone(600, 0.15, 'triangle', 0);
+                playTone(880, 0.25, 'sine', 0.1);
+                if (total === 8) addScore(20, '太棒了！所有 bl/cl 气球已全部飞入篮筐！');
+            } else {
+                btn.classList.remove('animate-shake');
+                void btn.offsetWidth;
+                btn.classList.add('animate-shake');
+                playError();
+                showToast(type === 'dist' ? `Try again! "${word}" 是干扰词哦！` : `Try again! "${word}" 不属于 ${activeBalloonTarget} 篮筐！`, 'error');
+            }
+        }
+
+        // ================= STEP 2: 核心单词 & 翻牌记忆赛 =================
+        const vocabData = [
+            // Unit 1 (11词)
+            { w: 'habit', cn: '习惯', u: 'u1' }, { w: 'listen', cn: '听', u: 'u1' },
+            { w: 'carefully', cn: '仔细地', u: 'u1' }, { w: 'tidy', cn: '整洁的', u: 'u1' },
+            { w: 'never', cn: '从不', u: 'u1' }, { w: 'often', cn: '经常', u: 'u1' },
+            { w: 'bad', cn: '坏的', u: 'u1' }, { w: 'healthy', cn: '健康的(形)', u: 'u1' },
+            { w: 'late', cn: '迟，晚', u: 'u1' }, { w: 'health', cn: '健康(名)', u: 'u1' },
+            { w: 'card', cn: '卡片', u: 'u1' },
+            // Unit 2 (21词)
+            { w: 'worried', cn: '担心的', u: 'u2' }, { w: 'excited', cn: '兴奋的', u: 'u2' },
+            { w: 'sad', cn: '难过的', u: 'u2' }, { w: 'angry', cn: '生气的', u: 'u2' },
+            { w: 'happy', cn: '开心的', u: 'u2' }, { w: 'hard', cn: '努力地', u: 'u2' },
+            { w: 'like', cn: '例如', u: 'u2' }, { w: 'or', cn: '也不', u: 'u2' },
+            { w: 'hear', cn: '听见', u: 'u2' }, { w: 'sometimes', cn: '有时', u: 'u2' },
+            { w: 'then', cn: '然后', u: 'u2' }, { w: 'teach', cn: '教', u: 'u2' },
+            { w: 'write', cn: '写字', u: 'u2' }, { w: 'word', cn: '单词', u: 'u2' },
+            { w: 'hand', cn: '手', u: 'u2' }, { w: 'understand', cn: '理解', u: 'u2' },
+            { w: 'fast', cn: '快速地', u: 'u2' }, { w: 'speak', cn: '说话', u: 'u2' },
+            { w: 'study', cn: '学习', u: 'u2' }, { w: 'know', cn: '知道', u: 'u2' },
+            { w: 'when', cn: '当……时', u: 'u2' }
+        ];
+        let vocabShowCn = true;
+
+        function renderVocab(filter = 'all') {
+            const grid = document.getElementById('vocab-grid');
+            const list = vocabData.filter(v => filter === 'all' || v.u === filter);
+            grid.innerHTML = list.map(v => `
+                <button onclick="speak('${v.w}')" class="btn-press p-2.5 rounded-2xl border-2 text-center transition ${v.u === 'u1' ? 'bg-macaronGreen/40 border-emerald-200 hover:bg-macaronGreen' : 'bg-macaronBlue/40 border-sky-200 hover:bg-macaronBlue'}">
+                    <div class="font-bold text-slate-800 text-sm">${v.w}</div>
+                    <div class="vocab-cn text-[11px] text-slate-500 mt-0.5 ${vocabShowCn ? '' : 'hidden'}">${v.cn}</div>
+                </button>
+            `).join('');
+        }
+
+        function filterVocab(type) {
+            ['all', 'u1', 'u2'].forEach(t => {
+                document.getElementById(`vfilter-${t}`).className = t === type
+                    ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-300 text-slate-900 shadow-soft-sm'
+                    : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600';
+            });
+            renderVocab(type);
+        }
+
+        function toggleVocabCn() {
+            vocabShowCn = !vocabShowCn;
+            document.querySelectorAll('.vocab-cn').forEach(el => el.classList.toggle('hidden', !vocabShowCn));
+        }
+
+        // 双面翻牌记忆赛 (1-6 英文 / A-F 中文)
+        const flipPairs = [
+            { id: 'healthy', en: 'healthy', cn: '🏃 健康的', ex: 'He does exercise every day and he is healthy.' },
+            { id: 'carefully', en: 'carefully', cn: '👂 仔细地', ex: 'She listens to her teachers carefully.' },
+            { id: 'excited', en: 'excited', cn: '🤩 兴奋的', ex: 'Helen understands and she is excited!' },
+            { id: 'worried', en: 'worried', cn: '😟 担心的', ex: "Don't be worried. I can help you." },
+            { id: 'understand', en: 'understand', cn: '💡 理解', ex: 'Helen understands many things.' },
+            { id: 'tidy', en: 'tidy', cn: '🧹 整洁的', ex: 'Please keep your room clean and tidy.' }
+        ];
+        let flipSelEn = null, flipSelCn = null, flipMatched = 0, flipTries = 0, flipTimerSec = 0, flipInterval = null;
+
+        function initMemoryGame() {
+            flipSelEn = null; flipSelCn = null; flipMatched = 0; flipTries = 0; flipTimerSec = 0;
+            clearInterval(flipInterval);
+            document.getElementById('flip-timer').textContent = '0';
+            document.getElementById('flip-matched').textContent = '0';
+            document.getElementById('flip-tries').textContent = '0';
+            document.getElementById('flip-sentence-tip').classList.add('hidden');
+
+            flipInterval = setInterval(() => {
+                if (flipMatched < 6) {
+                    flipTimerSec++;
+                    document.getElementById('flip-timer').textContent = flipTimerSec;
+                }
+            }, 1000);
+
+            const enShuf = [...flipPairs].sort(() => 0.5 - Math.random());
+            const cnShuf = [...flipPairs].sort(() => 0.5 - Math.random());
+            const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+            document.getElementById('flip-row-en').innerHTML = enShuf.map((item, i) => `
+                <div class="perspective-1000 h-20 cursor-pointer" onclick="flipCard(this, 'en', '${item.id}', '${item.en}')">
+                    <div class="flip-inner relative w-full h-full transition-transform duration-300 preserve-3d">
+                        <div class="absolute inset-0 backface-hidden rounded-2xl bg-sky-300 border-2 border-sky-400 flex items-center justify-center font-bold text-xl text-white shadow-soft-sm">${i + 1}</div>
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 rounded-2xl bg-white border-2 border-sky-400 flex items-center justify-center font-bold text-sm text-sky-800 px-1 text-center">${item.en}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('flip-row-cn').innerHTML = cnShuf.map((item, i) => `
+                <div class="perspective-1000 h-20 cursor-pointer" onclick="flipCard(this, 'cn', '${item.id}', '${item.cn}')">
+                    <div class="flip-inner relative w-full h-full transition-transform duration-300 preserve-3d">
+                        <div class="absolute inset-0 backface-hidden rounded-2xl bg-amber-300 border-2 border-amber-400 flex items-center justify-center font-bold text-xl text-slate-800 shadow-soft-sm">${letters[i]}</div>
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 rounded-2xl bg-white border-2 border-amber-400 flex items-center justify-center font-bold text-xs sm:text-sm text-amber-800 px-1 text-center">${item.cn}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function flipCard(el, side, id, label) {
+            if (el.dataset.done === '1') return;
+            const inner = el.querySelector('.flip-inner');
+            if (side === 'en' && flipSelEn && flipSelEn.el !== el) return;
+            if (side === 'cn' && flipSelCn && flipSelCn.el !== el) return;
+
+            playFlip();
+            inner.classList.add('rotate-y-180');
+            if (side === 'en') { speak(label); flipSelEn = { el, id }; }
+            else { flipSelCn = { el, id }; }
+
+            if (flipSelEn && flipSelCn) {
+                flipTries++;
+                document.getElementById('flip-tries').textContent = flipTries;
+                if (flipSelEn.id === flipSelCn.id) {
+                    const pairObj = flipPairs.find(p => p.id === flipSelEn.id);
+                    flipSelEn.el.dataset.done = '1';
+                    flipSelCn.el.dataset.done = '1';
+                    flipMatched++;
+                    document.getElementById('flip-matched').textContent = flipMatched;
+                    document.getElementById('flip-sentence-tip').classList.remove('hidden');
+                    document.getElementById('flip-sentence-text').textContent = pairObj.ex;
+                    speak(pairObj.en);
+                    setTimeout(() => {
+                        flipSelEn.el.style.opacity = '0.25';
+                        flipSelCn.el.style.opacity = '0.25';
+                        flipSelEn = null; flipSelCn = null;
+                    }, 500);
+                    playSuccess();
+                    if (flipMatched === 6) addScore(25, `记忆赛通关！用时 ${flipTimerSec}s！`);
+                } else {
+                    playError();
+                    const a = flipSelEn.el, b = flipSelCn.el;
+                    setTimeout(() => {
+                        a.querySelector('.flip-inner').classList.remove('rotate-y-180');
+                        b.querySelector('.flip-inner').classList.remove('rotate-y-180');
+                        flipSelEn = null; flipSelCn = null;
+                    }, 750);
+                }
+            }
+        }
+
+        // ================= STEP 3: 核心短语 & 天平称重 =================
+        const u1Phrases = ['do exercise', 'put ... in order', 'take notes', 'wait a minute', 'in class', 'do well', 'in bed', 'keep the room tidy', 'do chores at home', 'be good/bad for'];
+        const u2Phrases = ['feel good', 'the high jump', 'give up', 'learn to speak', 'retell stories', 'do a survey', 'give advice', 'Well done!'];
+
+        function renderPhrases() {
+            document.getElementById('phrases-u1').innerHTML = u1Phrases.map(p =>
+                `<button onclick="speak('${p.replace('...', 'things')}')" class="btn-press px-3 py-1.5 bg-white rounded-xl border border-emerald-200 text-xs font-bold text-emerald-800 shadow-sm">🔊 ${p}</button>`
+            ).join('');
+            document.getElementById('phrases-u2').innerHTML = u2Phrases.map(p =>
+                `<button onclick="speak('${p}')" class="btn-press px-3 py-1.5 bg-white rounded-xl border border-purple-200 text-xs font-bold text-purple-800 shadow-sm">🔊 ${p}</button>`
+            ).join('');
+        }
+
+        const scaleItems = [
+            { text: 'listen carefully', type: 'pos' },
+            { text: 'read in bed', type: 'neg', advice: "Don't read in bed! It is bad for our eyes." },
+            { text: 'take notes', type: 'pos' },
+            { text: 'go to bed late', type: 'neg', advice: "We shouldn't go to bed late. Go to bed early!" },
+            { text: 'put things in order', type: 'pos' },
+            { text: 'give up', type: 'neg', advice: 'Never give up! Remember Helen Keller!' },
+            { text: 'do chores at home', type: 'pos' },
+            { text: 'feel sad', type: 'neg', advice: "Don't be sad! Talk with friends to feel good." }
+        ];
+        let scaleIdx = 0;
+
+        function initBalanceGame() {
+            scaleIdx = 0;
+            document.getElementById('scale-beam').style.transform = 'rotate(0deg)';
+            document.getElementById('scale-advice-box').classList.add('hidden');
+            updateScaleCard();
+        }
+
+        function updateScaleCard() {
+            const left = scaleItems.length - scaleIdx;
+            document.getElementById('scale-left-count').textContent = left;
+            if (left <= 0) {
+                document.getElementById('scale-phrase-text').textContent = '🎉 全部称重完成！';
+                return;
+            }
+            document.getElementById('scale-phrase-text').textContent = scaleItems[scaleIdx].text;
+        }
+
+        function judgeScale(choice) {
+            if (scaleIdx >= scaleItems.length) return;
+            const cur = scaleItems[scaleIdx];
+            const beam = document.getElementById('scale-beam');
+            const advBox = document.getElementById('scale-advice-box');
+
+            if (choice === cur.type) {
+                beam.style.transform = choice === 'pos' ? 'rotate(-10deg)' : 'rotate(10deg)';
+                playSuccess();
+                if (cur.type === 'neg') {
+                    advBox.classList.remove('hidden');
+                    document.getElementById('scale-advice-text').textContent = cur.advice;
+                    speak(cur.advice);
+                } else {
+                    advBox.classList.add('hidden');
+                    showToast(`正确！"${cur.text}" 是加分好习惯/正能量！`, 'success');
+                }
+                scaleIdx++;
+                if (scaleIdx === scaleItems.length) addScore(20, '天平称重大挑战通关！');
+                setTimeout(() => { beam.style.transform = 'rotate(0deg)'; updateScaleCard(); }, 950);
+            } else {
+                playError();
+                showToast('判断不对哦，再想想它是好习惯还是警示项？', 'error');
+            }
+        }
+
+        // ================= STEP 4: 语法变脸大挑战 =================
+        const foSubjects = ['Wang Bing', 'Yang Ling', 'Bobby', 'Helen', 'Miss Sullivan'];
+        const foActions = [
+            { base: 'listen carefully', third: 'listens carefully' },
+            { base: 'do well in jumping', third: 'does well in jumping' },
+            { base: 'have good habits', third: 'has good habits' },
+            { base: 'go to bed late', third: 'goes to bed late' },
+            { base: 'give up', third: 'gives up' }
+        ];
+        let foSub = foSubjects[0], foAct = foActions[0], foPositive = true;
+
+        function renderFaceOffSelectors() {
+            document.getElementById('faceoff-subjects').innerHTML = foSubjects.map(s =>
+                `<button onclick="foSub='${s}'; updateFaceOffUI();" class="px-2.5 py-1 rounded-xl text-xs font-bold border-2 ${foSub === s ? 'bg-sky-400 text-white border-sky-500' : 'bg-slate-50 text-slate-600 border-slate-200'}">${s}</button>`
+            ).join('');
+            document.getElementById('faceoff-actions').innerHTML = foActions.map(a =>
+                `<button onclick="foAct=foActions.find(x=>x.base==='${a.base}'); updateFaceOffUI();" class="px-2.5 py-1 rounded-xl text-xs font-bold border-2 ${foAct.base === a.base ? 'bg-amber-400 text-slate-900 border-amber-500' : 'bg-slate-50 text-slate-600 border-slate-200'}">${a.base}</button>`
+            ).join('');
+        }
+
+        function toggleFaceMode() {
+            foPositive = !foPositive;
+            const btn = document.getElementById('face-toggle-btn');
+            document.getElementById('face-emoji').textContent = foPositive ? '😊' : '😢';
+            document.getElementById('face-label').textContent = foPositive ? '√ 肯定句' : '× 否定句';
+            btn.className = foPositive
+                ? 'btn-press px-5 py-2.5 rounded-2xl bg-emerald-400 text-slate-900 font-bold text-base shadow-soft-sm flex items-center gap-2'
+                : 'btn-press px-5 py-2.5 rounded-2xl bg-rose-400 text-white font-bold text-base shadow-soft-sm flex items-center gap-2';
+            updateFaceOffUI();
+        }
+
+        function updateFaceOffUI() {
+            renderFaceOffSelectors();
+            document.getElementById('faceoff-prompt').textContent = `${foSub} + ${foAct.base} + (${foPositive ? '√ 肯定' : '× 否定'})`;
+            document.getElementById('faceoff-answer').classList.add('hidden');
+        }
+
+        function revealFaceOffAnswer() {
+            const ansEl = document.getElementById('faceoff-answer');
+            if (foPositive) {
+                const verbFirst = foAct.third.split(' ')[0];
+                const rest = foAct.third.split(' ').slice(1).join(' ');
+                ansEl.innerHTML = `${foSub} <span class="text-rose-400 underline">${verbFirst}</span> ${rest}.`;
+            } else {
+                ansEl.innerHTML = `${foSub} <span class="text-sky-300 underline">doesn't</span> <span class="text-amber-300">${foAct.base}</span>.`;
+            }
+            ansEl.classList.remove('hidden');
+            playTone(580, 0.15, 'triangle');
+        }
+
+        function speakFaceOffAnswer() {
+            const text = foPositive ? `${foSub} ${foAct.third}.` : `${foSub} doesn't ${foAct.base}.`;
+            speak(text);
+        }
+
+        // ================= STEP 5: 随堂检测 A / B / C =================
+        const sortWords = [
+            { w: 'tidy', b: 'qual' }, { w: 'worried', b: 'feel' },
+            { w: 'understand', b: 'act' }, { w: 'carefully', b: 'qual' },
+            { w: 'excited', b: 'feel' }, { w: 'speak', b: 'act' },
+            { w: 'healthy', b: 'qual' }, { w: 'sad', b: 'feel' }
+        ];
+        let activeBucket = 'feel';
+
+        function initSortGame() {
+            document.getElementById('sort-word-bank').innerHTML = sortWords.map(item =>
+                `<button data-w="${item.w}" data-b="${item.b}" onclick="placeWordInBucket(this)" class="sort-chip btn-press px-3 py-1 bg-amber-100 hover:bg-amber-200 border border-amber-300 rounded-xl text-xs font-bold text-slate-800">${item.w}</button>`
+            ).join('');
+            selectSortBucket('feel');
+        }
+
+        function selectSortBucket(b) {
+            activeBucket = b;
+            ['feel', 'qual', 'act'].forEach(k => {
+                document.getElementById(`bucket-${k}`).classList.toggle('ring-4', k === b);
+                document.getElementById(`bucket-${k}`).classList.toggle('ring-amber-300', k === b);
+            });
+        }
+
+        function placeWordInBucket(btn) {
+            const container = document.getElementById(`bucket-${activeBucket}-items`);
+            btn.dataset.placed = activeBucket;
+            container.appendChild(btn);
+            playFlip();
+        }
+
+        function checkPartA() {
+            let ok = true;
+            document.querySelectorAll('.sort-chip').forEach(chip => {
+                if (chip.dataset.placed === chip.dataset.b) {
+                    chip.className = 'sort-chip px-2.5 py-0.5 bg-emerald-200 border border-emerald-400 rounded-lg text-xs font-bold text-emerald-900';
+                } else {
+                    ok = false;
+                    chip.className = 'sort-chip px-2.5 py-0.5 bg-rose-200 border border-rose-400 rounded-lg text-xs font-bold text-rose-900';
+                }
+            });
+            document.querySelectorAll('.verb-inp').forEach(inp => {
+                if (inp.value.trim().toLowerCase() === inp.dataset.ans) {
+                    inp.className = 'verb-inp w-full mt-1 px-2 py-1 rounded-lg border-2 border-emerald-400 bg-emerald-50 text-center font-bold outline-none';
+                } else {
+                    ok = false;
+                    inp.className = 'verb-inp w-full mt-1 px-2 py-1 rounded-lg border-2 border-rose-400 bg-rose-50 text-center font-bold outline-none';
+                }
+            });
+            if (ok) addScore(20, 'A题分类与三单变形全对！');
+            else { playError(); showToast('标红的地方再检查一下哦！', 'error'); }
+        }
+
+        function checkPartB() {
+            let ok = true;
+            document.querySelectorAll('.cloze-inp').forEach(inp => {
+                if (inp.value.trim().toLowerCase() === inp.dataset.ans) {
+                    inp.classList.remove('border-rose-400', 'bg-rose-50');
+                    inp.classList.add('border-emerald-500', 'bg-emerald-50');
+                } else {
+                    ok = false;
+                    inp.classList.remove('border-emerald-500', 'bg-emerald-50');
+                    inp.classList.add('border-rose-400', 'bg-rose-50');
+                }
+            });
+            if (ok) addScore(15, '海伦·凯勒首字母填空全部正确！');
+            else { playError(); showToast('提示答案：or / sad / teach / give / understands', 'error'); }
+        }
+
+        function checkPartC() {
+            let ok = true;
+            document.querySelectorAll('.tf-sel').forEach(sel => {
+                if (sel.value === sel.dataset.ans) {
+                    sel.classList.remove('border-rose-400'); sel.classList.add('border-emerald-500', 'bg-emerald-50');
+                } else {
+                    ok = false; sel.classList.remove('border-emerald-500'); sel.classList.add('border-rose-400', 'bg-rose-50');
+                }
+            });
+            if (ok) addScore(15, '阅读判断全对！(1.F 2.T 3.F)');
+            else { playError(); showToast('再读一遍短文检查标红的判断哦！', 'error'); }
+        }
+
+        // ================= STEP 6: 习惯与情绪小诊所 =================
+        const clinicData = [
+            {
+                title: 'Card 1 · Yang Ling (often reads in bed, goes to bed late, eyes hurt, worried)',
+                lines: [
+                    { role: 'Student', text: 'Hello, Doctor! Look at my friend Yang Ling. She feels worried.' },
+                    { role: 'Advisor', text: 'What makes her feel worried?' },
+                    { role: 'Student', text: 'She often reads in bed and goes to bed late. Her eyes hurt.' },
+                    { role: 'Advisor', text: "Don't be worried! She shouldn't read in bed. She should go to bed early." }
+                ]
+            },
+            {
+                title: 'Card 2 · Bobby (does not do well in the high jump, feels sad, good at football)',
+                lines: [
+                    { role: 'Student', text: 'Hello, Doctor! Bobby feels sad today.' },
+                    { role: 'Advisor', text: 'What makes him feel sad?' },
+                    { role: 'Student', text: "He doesn't do well in the high jump." },
+                    { role: 'Advisor', text: "Don't be sad! He can play football. He is good at football!" }
+                ]
+            },
+            {
+                title: 'Card 3 · Wang Bing (listens carefully, takes notes, does chores, happy & confident)',
+                lines: [
+                    { role: 'Student', text: 'Hello, Doctor! Wang Bing feels very happy and confident.' },
+                    { role: 'Advisor', text: 'What makes him feel good?' },
+                    { role: 'Student', text: 'He listens carefully, takes notes and does chores at home every day.' },
+                    { role: 'Advisor', text: 'Well done! He has many good habits. Keep going!' }
+                ]
+            }
+        ];
+        let currentClinicIdx = 0;
+
+        function openClinicDialogue(idx) {
+            currentClinicIdx = idx;
+            const d = clinicData[idx];
+            document.getElementById('clinic-dialogue-title').textContent = `💬 问诊对话示范：${d.title}`;
+            document.getElementById('clinic-dialogue-lines').innerHTML = d.lines.map(l => `
+                <div onclick="speak('${l.text.replace(/'/g, "\\'")}')" class="cursor-pointer p-2.5 rounded-xl bg-white border border-amber-200 hover:bg-amber-50 flex gap-2 items-start">
+                    <span class="px-2 py-0.5 rounded-lg text-xs font-bold shrink-0 ${l.role === 'Advisor' ? 'bg-emerald-100 text-emerald-800' : 'bg-sky-100 text-sky-800'}">${l.role}</span>
+                    <span class="font-medium">${l.text}</span>
+                </div>
+            `).join('');
+            playFlip();
+        }
+
+        function readClinicDialogue() {
+            speak(clinicData[currentClinicIdx].lines.map(l => l.text).join(' '));
+        }
+
+        // ================= 初始化 =================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadVoices();
+            loadSavedTextbookImages();
+            initBalloonGame();
+            renderVocab('all');
+            initMemoryGame();
+            renderPhrases();
+            initBalanceGame();
+            updateFaceOffUI();
+            initSortGame();
+            openClinicDialogue(0);
+        });
+    </script>
+</body>
+</html>
